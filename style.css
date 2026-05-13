@@ -1,0 +1,632 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --pcb-bg: #0a1410;
+    --pcb-panel: #0f2419;
+    --pcb-panel-2: #133324;
+    --pcb-border: #1f4a35;
+    --pcb-trace: #2a7a52;
+    --copper: #c87533;
+    --copper-bright: #ffa852;
+    --solder: #e8e8e8;
+    --silk: #f4f4f4;
+    --led-green: #4dff88;
+    --led-amber: #ffb84d;
+    --led-red: #ff5555;
+    --text: #cfe9d8;
+    --text-dim: #6f9483;
+}
+
+body {
+    font-family: 'SF Mono', 'Menlo', 'Consolas', ui-monospace, monospace;
+    background:
+        radial-gradient(ellipse at top left, rgba(40, 120, 80, 0.12), transparent 60%),
+        radial-gradient(ellipse at bottom right, rgba(200, 117, 51, 0.08), transparent 60%),
+        var(--pcb-bg);
+    color: var(--text);
+    min-height: 100vh;
+    background-attachment: fixed;
+}
+
+/* Subtle PCB trace background */
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.06;
+    background-image:
+        linear-gradient(90deg, transparent 49%, var(--led-green) 49%, var(--led-green) 51%, transparent 51%),
+        linear-gradient(0deg, transparent 49%, var(--led-green) 49%, var(--led-green) 51%, transparent 51%);
+    background-size: 80px 80px, 80px 80px;
+    z-index: 0;
+}
+
+.app {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px;
+    position: relative;
+    z-index: 1;
+}
+
+header {
+    text-align: left;
+    margin-bottom: 24px;
+    padding: 18px 22px;
+    background: linear-gradient(135deg, var(--pcb-panel), var(--pcb-panel-2));
+    border: 1px solid var(--pcb-border);
+    border-radius: 10px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+header::after {
+    content: '';
+    position: absolute;
+    right: -20px;
+    top: -20px;
+    width: 140px;
+    height: 140px;
+    background:
+        radial-gradient(circle at 30% 30%, var(--copper-bright) 0 4px, transparent 5px),
+        radial-gradient(circle at 70% 50%, var(--copper-bright) 0 4px, transparent 5px),
+        radial-gradient(circle at 40% 75%, var(--copper-bright) 0 4px, transparent 5px);
+    opacity: 0.35;
+}
+
+.logo-mark {
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    background: var(--pcb-bg);
+    border: 1.5px solid var(--led-green);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    position: relative;
+}
+
+.logo-mark::before {
+    content: '';
+    width: 22px;
+    height: 22px;
+    border: 1.5px solid var(--copper-bright);
+    border-radius: 2px;
+    background:
+        linear-gradient(90deg, transparent 45%, var(--copper-bright) 45% 55%, transparent 55%),
+        linear-gradient(0deg, transparent 45%, var(--copper-bright) 45% 55%, transparent 55%);
+}
+
+.logo-mark::after {
+    content: '';
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--led-green);
+    box-shadow: 0 0 6px var(--led-green);
+    top: 4px;
+    right: 4px;
+}
+
+header h1 {
+    font-size: 1.4rem;
+    color: var(--silk);
+    letter-spacing: 1px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+header h1 .accent {
+    color: var(--copper-bright);
+}
+
+.subtitle {
+    color: var(--text-dim);
+    font-size: 0.78rem;
+    margin-top: 2px;
+    letter-spacing: 0.5px;
+}
+
+.header-text { flex: 1; }
+
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border: 1px solid var(--pcb-border);
+    border-radius: 999px;
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    background: rgba(0,0,0,0.25);
+}
+
+.status-pill::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--led-green);
+    box-shadow: 0 0 6px var(--led-green);
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    50% { opacity: 0.4; }
+}
+
+.main-layout {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+}
+
+/* Controls Panel */
+.controls {
+    width: 340px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.control-group {
+    background: linear-gradient(180deg, var(--pcb-panel) 0%, rgba(15, 36, 25, 0.85) 100%);
+    border: 1px solid var(--pcb-border);
+    border-radius: 8px;
+    padding: 16px;
+    position: relative;
+}
+
+/* corner pads, like a PCB */
+.control-group::before,
+.control-group::after {
+    content: '';
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--copper);
+    box-shadow: 0 0 0 1.5px var(--pcb-bg), 0 0 0 2.5px var(--copper);
+}
+.control-group::before { top: 6px; right: 6px; }
+.control-group::after  { bottom: 6px; left: 6px; }
+
+.control-group h2 {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--led-green);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.control-group h2 .step {
+    display: inline-grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border: 1px solid var(--led-green);
+    border-radius: 3px;
+    font-size: 0.65rem;
+    color: var(--led-green);
+    background: rgba(77, 255, 136, 0.08);
+}
+
+.upload-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--copper);
+    color: #1a0f05;
+    padding: 9px 18px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: all 0.15s;
+    font-family: inherit;
+    border: 1px solid var(--copper-bright);
+}
+
+.upload-btn:hover {
+    background: var(--copper-bright);
+    box-shadow: 0 0 12px rgba(255, 168, 82, 0.4);
+}
+
+.upload-btn::before {
+    content: '↥';
+    font-size: 1rem;
+}
+
+.file-name {
+    display: block;
+    margin-top: 10px;
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    word-break: break-all;
+    padding: 4px 8px;
+    background: rgba(0,0,0,0.3);
+    border-radius: 3px;
+    border-left: 2px solid var(--pcb-trace);
+}
+
+select, input[type="number"] {
+    width: 100%;
+    padding: 8px 10px;
+    background: rgba(0,0,0,0.4);
+    border: 1px solid var(--pcb-border);
+    border-radius: 4px;
+    color: var(--silk);
+    font-size: 0.85rem;
+    font-family: inherit;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+select:focus, input[type="number"]:focus {
+    outline: none;
+    border-color: var(--led-green);
+    box-shadow: 0 0 0 2px rgba(77, 255, 136, 0.15);
+}
+
+select { cursor: pointer; }
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 0.82rem;
+    cursor: pointer;
+    color: var(--text);
+}
+
+.checkbox-label input[type="checkbox"] {
+    accent-color: var(--led-green);
+}
+
+.input-row {
+    display: flex;
+    gap: 10px;
+}
+
+.input-row label,
+.grid-controls label {
+    flex: 1;
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: block;
+}
+
+.input-row label input,
+.grid-controls label input {
+    margin-top: 4px;
+}
+
+.grid-controls {
+    display: flex;
+    gap: 10px;
+}
+
+.copies-info, .cal-info {
+    margin-top: 10px;
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 6px 10px;
+    background: rgba(0,0,0,0.3);
+    border-radius: 3px;
+    border-left: 2px solid var(--copper);
+}
+
+.copies-info strong, .cal-info strong {
+    color: var(--copper-bright);
+    font-family: inherit;
+}
+
+.margin-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.margin-controls label {
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.hidden { display: none; }
+
+.print-btn {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(180deg, var(--led-green), #2dcc6a);
+    color: #062014;
+    border: 1px solid var(--led-green);
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+    box-shadow: 0 0 0 1px rgba(77,255,136,0.2), 0 4px 12px rgba(0,0,0,0.4);
+}
+
+.print-btn:hover:not(:disabled) {
+    box-shadow: 0 0 18px rgba(77, 255, 136, 0.5);
+    transform: translateY(-1px);
+}
+
+.print-btn:disabled {
+    background: var(--pcb-panel-2);
+    color: var(--text-dim);
+    border-color: var(--pcb-border);
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+/* Unit toggle */
+.unit-toggle {
+    display: flex;
+    gap: 0;
+    margin-bottom: 12px;
+    border: 1px solid var(--pcb-border);
+    border-radius: 4px;
+    overflow: hidden;
+    padding: 2px;
+    background: rgba(0,0,0,0.3);
+}
+
+.unit-btn {
+    flex: 1;
+    padding: 6px;
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 0.78rem;
+    font-weight: 700;
+    font-family: inherit;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: all 0.15s;
+}
+
+.unit-btn.active {
+    background: var(--led-green);
+    color: #062014;
+}
+
+/* Warning */
+.warning {
+    margin-top: 10px;
+    padding: 8px 10px;
+    background: rgba(255, 85, 85, 0.12);
+    border: 1px solid var(--led-red);
+    border-left-width: 3px;
+    border-radius: 4px;
+    color: var(--led-red);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.warning::before {
+    content: '⚠ ';
+}
+
+/* Auto fit button */
+.auto-fit-btn {
+    margin-top: 10px;
+    width: 100%;
+    padding: 8px;
+    background: transparent;
+    border: 1px solid var(--led-green);
+    color: var(--led-green);
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.75rem;
+    font-weight: 700;
+    font-family: inherit;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: all 0.15s;
+}
+
+.auto-fit-btn:hover {
+    background: rgba(77,255,136,0.1);
+    box-shadow: 0 0 10px rgba(77,255,136,0.3);
+}
+
+/* Calibration info */
+.cal-desc {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    margin-bottom: 10px;
+    line-height: 1.5;
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+/* Print tip */
+.print-tip {
+    padding: 12px 14px;
+    background: rgba(77,255,136,0.06);
+    border: 1px dashed var(--pcb-trace);
+    border-radius: 6px;
+    font-size: 0.78rem;
+    color: var(--text);
+    line-height: 1.5;
+}
+
+.print-tip strong {
+    color: var(--led-amber);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 0.72rem;
+    display: block;
+    margin-bottom: 4px;
+}
+
+.print-tip em {
+    color: var(--copper-bright);
+    font-style: normal;
+    font-weight: 700;
+}
+
+/* Calibration ruler (print only) */
+.calibration {
+    position: absolute;
+    bottom: 3mm;
+    left: 5mm;
+}
+
+.calibration-ruler {
+    width: 25.4mm;
+    height: 4mm;
+    border: 0.5px solid #000;
+    display: flex;
+}
+
+.calibration-ruler .tick {
+    flex: 1;
+    border-right: 0.5px solid #000;
+}
+
+.calibration-ruler .tick:last-child {
+    border-right: none;
+}
+
+.calibration-label {
+    font-family: monospace;
+    font-size: 6pt;
+    color: #000;
+    margin-top: 0.5mm;
+}
+
+/* Preview Area */
+.preview-area {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 600px;
+}
+
+.preview-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.preview-container::before {
+    content: '◉ PREVIEW · ACTUAL SIZE';
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    align-self: flex-start;
+}
+
+.paper {
+    background: white;
+    box-shadow:
+        0 0 0 1px var(--pcb-border),
+        0 0 0 6px var(--pcb-bg),
+        0 0 0 7px var(--pcb-border),
+        0 8px 32px rgba(0, 0, 0, 0.6);
+    position: relative;
+    overflow: hidden;
+}
+
+.paper .placeholder {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #999;
+    font-size: 0.9rem;
+    font-family: inherit;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    white-space: nowrap;
+}
+
+.paper .cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.paper .cell img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* Print styles */
+.print-area { display: none; }
+
+@media print {
+    body * { visibility: hidden; }
+    body::before { display: none; }
+
+    .print-area,
+    .print-area * { visibility: visible; }
+
+    .print-area {
+        display: block;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+    .print-page {
+        width: 100%;
+        height: 100%;
+        page-break-after: always;
+    }
+
+    .print-page .cell {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .print-page .cell img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    @page { margin: 0; }
+}

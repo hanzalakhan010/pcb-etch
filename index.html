@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PCB Print Studio — Toner Transfer &amp; Etch-Ready Layouts</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app">
+        <header>
+            <div class="logo-mark" aria-hidden="true"></div>
+            <div class="header-text">
+                <h1>PCB Print <span class="accent">Studio</span></h1>
+                <p class="subtitle">1:1 scale layouts for toner transfer · photoresist · etch masks</p>
+            </div>
+            <span class="status-pill">Ready</span>
+        </header>
+
+        <div class="main-layout">
+            <aside class="controls">
+                <section class="control-group">
+                    <h2><span class="step">01</span> Load Artwork</h2>
+                    <label class="upload-btn" id="uploadLabel">
+                        Import Gerber Image / SVG
+                        <input type="file" id="imageInput" accept="image/*,.svg" hidden>
+                    </label>
+                    <span id="fileName" class="file-name">// no artwork loaded</span>
+                </section>
+
+                <section class="control-group">
+                    <h2><span class="step">02</span> Board Dimensions</h2>
+                    <div class="unit-toggle">
+                        <button class="unit-btn active" data-unit="mm">mm</button>
+                        <button class="unit-btn" data-unit="inch">inch</button>
+                    </div>
+                    <div class="input-row">
+                        <label>Width<span class="unit-label"> (mm)</span>:
+                            <input type="number" id="pcbWidth" min="1" max="500" step="0.1" value="100">
+                        </label>
+                        <label>Height<span class="unit-label"> (mm)</span>:
+                            <input type="number" id="pcbHeight" min="1" max="500" step="0.1" value="100">
+                        </label>
+                    </div>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="lockAspect">
+                        Lock aspect ratio
+                    </label>
+                </section>
+
+                <section class="control-group">
+                    <h2><span class="step">03</span> Transfer Media</h2>
+                    <select id="paperSize">
+                        <option value="a4">A4 (210 x 297 mm)</option>
+                        <option value="a3">A3 (297 x 420 mm)</option>
+                        <option value="letter">Letter (8.5 x 11 in)</option>
+                        <option value="legal">Legal (8.5 x 14 in)</option>
+                    </select>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="landscape">
+                        Landscape orientation
+                    </label>
+                </section>
+
+                <section class="control-group">
+                    <h2><span class="step">04</span> Panelize Copies</h2>
+                    <div class="grid-controls">
+                        <label>Columns:
+                            <input type="number" id="cols" min="1" max="10" value="2">
+                        </label>
+                        <label>Rows:
+                            <input type="number" id="rows" min="1" max="10" value="2">
+                        </label>
+                    </div>
+                    <div class="copies-info">
+                        Total copies: <strong id="totalCopies">4</strong>
+                    </div>
+                    <label>Gap<span class="unit-label"> (mm)</span>:
+                        <input type="number" id="gap" min="0" max="50" step="0.1" value="2">
+                    </label>
+                    <div id="fitWarning" class="warning hidden">Layout exceeds media bounds</div>
+                    <button id="autoFitBtn" class="auto-fit-btn">⊞ Auto-Panelize Max</button>
+                </section>
+
+                <section class="control-group">
+                    <h2><span class="step">05</span> Etch Adjustments</h2>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="mirrorH">
+                        Mirror (for toner transfer)
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="invertColors">
+                        Invert (negative photoresist)
+                    </label>
+                </section>
+
+                <section class="control-group">
+                    <h2><span class="step">06</span> Sheet Margins<span class="unit-label"> (mm)</span></h2>
+                    <div class="margin-controls">
+                        <label>Top: <input type="number" id="marginTop" min="0" max="50" step="0.1" value="5"></label>
+                        <label>Bottom: <input type="number" id="marginBottom" min="0" max="50" step="0.1" value="5"></label>
+                        <label>Left: <input type="number" id="marginLeft" min="0" max="50" step="0.1" value="5"></label>
+                        <label>Right: <input type="number" id="marginRight" min="0" max="50" step="0.1" value="5"></label>
+                    </div>
+                </section>
+
+                <section class="control-group">
+                    <h2><span class="step">07</span> Scale Calibration</h2>
+                    <p class="cal-desc">Do a test print, measure the 1″ reference ruler with calipers, then enter the reading. Accurate scale = accurate trace pitch.</p>
+                    <div class="input-row">
+                        <label>Ruler measured (mm):
+                            <input type="number" id="calMeasured" min="10" max="40" step="0.1" value="25.4">
+                        </label>
+                    </div>
+                    <div class="cal-info">
+                        Correction: <strong id="calFactor">1.000x</strong>
+                    </div>
+                </section>
+
+                <div class="print-tip">
+                    <strong>Tip:</strong> Set print <em>Scale to 100%</em> and <em>Margins to None</em>. A 1-inch ruler prints for verification.
+                </div>
+                <button id="printBtn" class="print-btn" disabled>▶ Print Etch Mask</button>
+            </aside>
+
+            <main class="preview-area">
+                <div id="previewContainer" class="preview-container">
+                    <div id="paperPreview" class="paper">
+                        <p class="placeholder">// import artwork to render layout</p>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Hidden print layout -->
+    <div id="printArea" class="print-area"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
